@@ -1,0 +1,131 @@
+/**
+ * index.css
+ * What: Tailwind + the app's DESIGN TOKENS (colors) for Light and Dark mode.
+ * Why: Every component uses these tokens (bg-surface, text-fg, border-line ...)
+ *      instead of hard-coded colors, so switching the `.dark` class on <html>
+ *      re-themes the whole app instantly, with no page reload.
+ * Used by: main.jsx
+ */
+@import "tailwindcss";
+
+/* Lets Tailwind's `dark:` variant follow the `.dark` class (set by ThemeContext) */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ---------- Light theme (default) ---------- */
+:root {
+  --bg: #FFFFFF;
+  --card: #F8F9FA;
+  --fg: #202020;
+  --muted: #646464;
+  --line: #E8E8E8;
+  --primary: #6647F0;      /* deep purple: buttons (white text on it has good contrast) */
+  --on-primary: #FFFFFF;
+  --accent: #6647F0;       /* purple used for links, active items, icons */
+  --accent-light: #7B68EE; /* lighter brand purple: highlights */
+  --blue: #0091FF;
+  --pink: #FF02F0;
+  --blue-fg: #0066B8;      /* darker shades for TEXT so it stays readable on white */
+  --pink-fg: #B0009F;
+  /* Extra status/priority colors (-fg = darker shade for readable TEXT) */
+  --red: #EF4444;    --red-fg: #B91C1C;
+  --green: #22C55E;  --green-fg: #15803D;
+  --orange: #F97316; --orange-fg: #C2410C;
+  --teal: #14B8A6;   --teal-fg: #0F766E;
+  --hover: rgba(102, 71, 240, 0.07);
+  --shadow: 0 1px 2px rgba(20, 20, 40, 0.05);
+  color-scheme: light;
+}
+
+/* ---------- Dark theme ---------- */
+.dark {
+  --bg: #1B1A2E;
+  --card: #2A2A40;
+  --fg: #FFFFFF;
+  --muted: #B4B4C0;
+  --line: #3A3950;
+  --primary: #9485F2;
+  --on-primary: #1B1A2E;   /* dark text on the light purple button = readable */
+  --accent: #9485F2;
+  --accent-light: #9485F2;
+  --blue: #0091FF;
+  --pink: #FF63D4;
+  --blue-fg: #4DB5FF;
+  --pink-fg: #FF63D4;
+  --red: #F87171;    --red-fg: #FCA5A5;
+  --green: #4ADE80;  --green-fg: #86EFAC;
+  --orange: #FB923C; --orange-fg: #FDBA74;
+  --teal: #2DD4BF;   --teal-fg: #5EEAD4;
+  --hover: rgba(148, 133, 242, 0.12);
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+  color-scheme: dark;      /* makes native date pickers and dropdowns dark too */
+}
+
+/* Expose the tokens to Tailwind as utility classes: bg-surface, text-fg, border-line ... */
+@theme inline {
+  --color-surface: var(--bg);
+  --color-card: var(--card);
+  --color-fg: var(--fg);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-primary: var(--primary);
+  --color-on-primary: var(--on-primary);
+  --color-accent: var(--accent);
+  --color-blue: var(--blue);
+  --color-pink: var(--pink);
+  --color-blue-fg: var(--blue-fg);
+  --color-pink-fg: var(--pink-fg);
+  --color-red: var(--red);       --color-red-fg: var(--red-fg);
+  --color-green: var(--green);   --color-green-fg: var(--green-fg);
+  --color-orange: var(--orange); --color-orange-fg: var(--orange-fg);
+  --color-teal: var(--teal);     --color-teal-fg: var(--teal-fg);
+  --color-hover: var(--hover);
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-heading: "Plus Jakarta Sans", "Inter", ui-sans-serif, system-ui, sans-serif;
+}
+
+@layer base {
+  body {
+    @apply bg-surface text-fg font-sans antialiased;
+    transition: background-color 0.2s ease, color 0.2s ease;
+  }
+  h1, h2, h3 { font-family: var(--font-heading); }
+}
+
+/* Small reusable building blocks (kept here so every page looks consistent) */
+@layer components {
+  .card {
+    @apply rounded-xl border border-line bg-card;
+    box-shadow: var(--shadow);
+    transition: background-color 0.2s ease, border-color 0.2s ease;
+  }
+  .btn {
+    @apply inline-flex h-10 cursor-pointer items-center justify-center gap-2 rounded-lg px-4 text-sm font-medium whitespace-nowrap transition disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent;
+  }
+  .btn-primary { @apply bg-primary text-on-primary hover:opacity-90; }
+  .btn-outline { @apply border border-line bg-surface text-fg hover:bg-hover; }
+  .btn-danger { background: #DC2626; color: #fff; }
+  .btn-danger:hover { opacity: 0.9; }
+  .icon-btn {
+    @apply inline-flex size-9 cursor-pointer items-center justify-center rounded-lg text-muted transition hover:bg-hover hover:text-fg focus-visible:outline-2 focus-visible:outline-accent;
+  }
+  .input {
+    @apply h-10 w-full rounded-lg border border-line bg-surface px-3 text-sm text-fg transition placeholder:text-muted focus:border-accent focus:ring-2 focus:ring-accent/25 focus:outline-none;
+  }
+  .input-error { border-color: var(--pink-fg); }
+  .badge { @apply inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-medium whitespace-nowrap; }
+
+  /* Tints: a soft background + readable text. Used by badges AND stat-card icons. */
+  .tint-purple { background: color-mix(in srgb, var(--accent) 14%, transparent); color: var(--accent); }
+  .tint-blue   { background: color-mix(in srgb, var(--blue) 14%, transparent);   color: var(--blue-fg); }
+  .tint-pink   { background: color-mix(in srgb, var(--pink) 12%, transparent);   color: var(--pink-fg); }
+  .tint-gray   { background: color-mix(in srgb, var(--muted) 14%, transparent);  color: var(--muted); }
+  .tint-red    { background: color-mix(in srgb, var(--red) 14%, transparent);    color: var(--red-fg); }
+  .tint-green  { background: color-mix(in srgb, var(--green) 14%, transparent);  color: var(--green-fg); }
+  .tint-orange { background: color-mix(in srgb, var(--orange) 14%, transparent); color: var(--orange-fg); }
+  .tint-teal   { background: color-mix(in srgb, var(--teal) 14%, transparent);   color: var(--teal-fg); }
+}
+
+/* Gentle page entrance (disabled for people who prefer reduced motion) */
+@keyframes fade-up { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.page-enter { animation: fade-up 0.3s ease both; }
+@media (prefers-reduced-motion: reduce) { .page-enter { animation: none; } };
